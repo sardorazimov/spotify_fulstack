@@ -38,35 +38,30 @@ const PlayerContextProvider = (props) => {
     }
 
     const playWithId = async (id) => {
-        await songsData.map((item) => {
-            if (id === item._id) {
-                setTrack(item);
-            }
-        })
-            ;
+        const song = songsData.find((item) => id === item._id);
+        if (song) {
+            setTrack(song);
+        }
         await audioRef.current.play();
         setPlayStatus(true);
     }
 
     const previous = async () => {
-        songsData.map(async (item, index) => {
-            if (track._id === item._id && index > 0) {
-                await setTrack(songsData[index - 1]);
-                await audioRef.current.play();
-                setPlayStatus(true);
-            }
-        })
-
+        const index = songsData.findIndex((item) => track._id === item._id);
+        if (index > 0) {
+            setTrack(songsData[index - 1]);
+            await audioRef.current.play();
+            setPlayStatus(true);
+        }
     }
 
     const next = async () => {
-        songsData.map(async (item, index) => {
-            if (track._id === item._id && index < songsData.length-1) {
-                await setTrack(songsData[index + 1]);
-                await audioRef.current.play();
-                setPlayStatus(true);
-            }
-        })
+        const index = songsData.findIndex((item) => track._id === item._id);
+        if (index < songsData.length - 1) {
+            setTrack(songsData[index + 1]);
+            await audioRef.current.play();
+            setPlayStatus(true);
+        }
     }
 
     const seekSong = async (e) => {
@@ -90,15 +85,19 @@ const PlayerContextProvider = (props) => {
         setTimeout(() => {
 
             audioRef.current.ontimeupdate = () => {
-                seekBar.current.style.width = (Math.floor(audioRef.current.currentTime / audioRef.current.duration * 100)) + "%";
+                const duration = audioRef.current.duration;
+                const currentTime = audioRef.current.currentTime;
+                if (duration && !isNaN(duration)) {
+                    seekBar.current.style.width = (Math.floor(currentTime / duration * 100)) + "%";
+                }
                 setTime({
                     currentTime: {
-                        second: Math.floor(audioRef.current.currentTime % 60),
-                        minute: Math.floor(audioRef.current.currentTime / 60)
+                        second: Math.floor(currentTime % 60),
+                        minute: Math.floor(currentTime / 60)
                     },
                     totalTime: {
-                        second: Math.floor(audioRef.current.duration % 60),
-                        minute: Math.floor(audioRef.current.duration / 60)
+                        second: Math.floor((duration || 0) % 60),
+                        minute: Math.floor((duration || 0) / 60)
                     }
                 })
             }

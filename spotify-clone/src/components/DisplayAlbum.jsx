@@ -13,12 +13,11 @@ const DisplayAlbum = ({album}) => {
     const {playWithId,albumsData,songsData} = useContext(PlayerContext);
     
     useEffect(()=>{
-      albumsData.map((item)=>{
-        if (item._id === id) {
-          setAlbumData(item);
-        }
-      })
-    },[])
+      const album = albumsData.find((item) => item._id === id);
+      if (album) {
+        setAlbumData(album);
+      }
+    },[id, albumsData])
 
   return albumData ? (
     <>
