@@ -14,7 +14,9 @@ const Display = () => {
   const location = useLocation();
   const isAlbum = location.pathname.includes("album");
   const albumId = isAlbum ? location.pathname.split("/").pop() : "";
-  const bgColor = isAlbum ? albumsData.find((x) => (x._id == albumId)).bgColour : "#121212";
+  const bgColor = isAlbum && albumsData.length > 0
+    ? (albumsData.find((x) => x._id === albumId) || {}).bgColour || "#121212"
+    : "#121212";
 
   useEffect(() => {
     if (isAlbum) {
@@ -29,7 +31,7 @@ const Display = () => {
     <div ref={displayRef} className='w-[100%] m-2 px-6 pt-4 rounded bg-[#121212] text-white overflow-auto lg:w-[75%] lg:ml-0'>
       <Routes>
         <Route path='/' element={<DisplayHome />} />
-        <Route path='/album/:id' element={<DisplayAlbum album={albumsData.find((x) => (x._id == albumId))}/>} />
+        <Route path='/album/:id' element={<DisplayAlbum album={albumsData.find((x) => x._id === albumId) || null}/>} />
       </Routes>
     </div>
   )
